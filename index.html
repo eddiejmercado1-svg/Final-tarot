@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Cosmic Oracle Tarot</title>
+    <style>
+        :root {
+            --bg-color: #0d0b18;
+            --card-bg: #1a162b;
+            --gold: #d4af37;
+            --text-color: #e0dbec;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            margin: 0;
+            min-height: 100vh;
+        }
+
+        h1 {
+            color: var(--gold);
+            text-shadow: 0 0 10px rgba(212, 175, 55, 0.3);
+            margin-bottom: 5px;
+        }
+
+        p.subtitle {
+            font-style: italic;
+            color: #a29bfe;
+            margin-bottom: 30px;
+        }
+
+        button {
+            background: transparent;
+            color: var(--gold);
+            border: 2px solid var(--gold);
+            padding: 12px 24px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.1);
+        }
+
+        button:hover {
+            background: var(--gold);
+            color: var(--bg-color);
+            box-shadow: 0 0 25px rgba(212, 175, 55, 0.4);
+        }
+
+        .spread-container {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            flex-wrap: wrap;
+            margin-top: 40px;
+            width: 100%;
+            max-width: 1000px;
+        }
+
+        /* 3D Card Flip Setup */
+        .card-slot {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 220px;
+        }
+
+        .position-title {
+            font-weight: bold;
+            color: var(--gold);
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 0.9rem;
+        }
+
+        .tarot-card {
+            background-color: transparent;
+            width: 200px;
+            height: 340px;
+            perspective: 1000px;
+        }
+
+        .card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transform-style: preserve-3d;
+        }
+
+        .tarot-card.flipped .card-inner {
+            transform: rotateY(180deg);
+        }
+
+        /* Card Faces */
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 12px;
+            border: 2px solid var(--gold);
+            box-sizing: border-box;
+        }
+
+        .card-back {
+            background: linear-gradient(135deg, #151026 0%, #251b4f 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            color: rgba(212, 175, 55, 0.2);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.5);
+        }
+
+        /* Mystical design back of card */
+        .card-back::after {
+            content: "✨";
+        }
+
+        .card-front {
+            background-color: var(--card-bg);
+            color: var(--text-color);
+            transform: rotateY(180deg);
+            display: flex;
+            flex-direction: column;
+            padding: 15px;
+            justify-content: space-between;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.6);
+        }
+
+        /* Reversed mechanics */
+        .reversed .card-front-content {
+            transform: rotate(180deg);
+        }
+
+        .card-title {
+            color: var(--gold);
+            font-size: 1.2rem;
+            margin: 5px 0;
+            font-weight: bold;
+        }
+
+        .card-status {
+            font-size: 0.75rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: #ff7675;
+        }
+        .card-status.upright {
+            color: #55efc4;
+        }
+
+        .card-interpretation {
+            font-size: 0.9rem;
+            line-height: 1.4;
+            color: #b2bec3;
+            margin-top: auto;
+            margin-bottom: auto;
+        }
+
+        .card-symbol {
+            font-size: 2.5rem;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>The Cosmic Oracle</h1>
+    <p class="subtitle">Seek and the universe shall answer</p>
+
+    <button onclick="drawReading()">Shuffle & Draw Cards</button>
+
+    <div class="spread-container">
+        <div class="card-slot">
+            <div class="position-title">1. The Past</div>
+            <div class="tarot-card" id="card-0">
+                <div class="card-inner">
+                    <div class="card-back"></div>
+                    <div class="card-front" id="front-0">
+                        </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-slot">
+            <div class="position-title">2. The Present</div>
+            <div class="tarot-card" id="card-1">
+                <div class="card-inner">
+                    <div class="card-back"></div>
+                    <div class="card-front" id="front-1">
+                        </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-slot">
+            <div class="position-title">3. The Future</div>
+            <div class="tarot-card" id="card-2">
+                <div class="card-inner">
+                    <div class="card-back"></div>
+                    <div class="card-front" id="front-2">
+                        </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Comprehensive Major Arcana Deck Array
+        const deck = [
+            { name: "The Fool", symbol: "🃏", upright: "New beginnings, spontaneous adventures, clean slates.", reversed: "Recklessness, risk-taking, holding back out of fear." },
+            { name: "The Magician", symbol: "🪄", upright: "Manifestation, willpower, desire, resourcefulness.", reversed: "Manipulation, wasted talent, illusions." },
+            { name: "The High Priestess", symbol: "🌙", upright: "Intuition, sacred knowledge, divine feminine, subconscious mind.", reversed: "Secret motives, ignoring your gut, surface-level focus." },
+            { name: "The Empress", symbol: "👑", upright: "Femininity, beauty, nature, nurturing, abundance.", reversed: "Dependence, creative smothering, emptiness." },
+            { name: "The Emperor", symbol: "🏛️", upright: "Authority, structure, solid foundations, a protective ruler.", reversed: "Tyranny, rigidity, coldness, lack of discipline." },
+            { name: "The Hierophant", symbol: "📜", upright: "Spiritual wisdom, religious beliefs, conformity, tradition.", reversed: "Rebellion, unconventional lifestyles, openness to new ways." },
+            { name: "The Lovers", symbol: "❤️", upright: "Love, harmony, partnerships, choices, alignment of values.", reversed: "Self-love, disharmony, bad choices, misalignment." },
+            { name: "The Chariot", symbol: "🛡️", upright: "Direction, control, willpower, victory, determination.", reversed: "Lack of control, directionless, aggression, road blocks." },
+            { name: "Strength", symbol: "🦁", upright: "Courage, inner power, influence, compassion.", reversed: "Self-doubt, weakness, raw emotion, insecurity." },
+            { name: "The Hermit", symbol: "🏮", upright: "Soul searching, inner guidance, spiritual reflection, solitude.", reversed: "Loneliness, isolation, paranoia." },
+            { name: "Wheel of Fortune", symbol: "🎡", upright: "Good luck, destiny, change, karma, turning points.", reversed: "Bad luck, resisting change, breaking bad cycles." },
+            { name: "Justice", symbol: "⚖️", upright: "Fairness, truth, law, cause and effect, accountability.", reversed: "Dishonesty, unfairness, refusing to accept consequences." },
+            { name: "The Hanged Man", symbol: "⏳", upright: "Pause, surrender, letting go, new perspectives.", reversed: "Delays, stalling, resistance, sacrifice for nothing." },
+            { name: "Death", symbol: "💀", upright: "Endings, change, absolute transformation, transition.", reversed: "Fear of change, repeating toxic patterns, decay." },
+            { name: "Temperance", symbol: "🍷", upright: "Balance, patience, moderation, finding peace.", reversed: "Imbalance, excess, chaos, clashing combinations." },
+            { name: "The Devil", symbol: "🔥", upright: "Shadow self, attachment, addiction, restriction.", reversed: "Detachment, breaking free, reclaiming power." },
+            { name: "The Tower", symbol: "⚡", upright: "Sudden upheaval, broken pride, chaos, revelation.", reversed: "Avoiding a disaster, fear of suffering, delayed collapse." },
+            { name: "The Star", symbol: "⭐", upright: "Hope, faith, purpose, renewal, spirituality.", reversed: "Despair, lack of faith, confusion, discouragement." },
+            { name: "The Moon", symbol: "🐺", upright: "Illusion, fear, anxiety, subconscious, dreams.", reversed: "Release of fear, unmasking secrets, clearing confusion." },
+            { name: "The Sun", symbol: "☀️", upright: "Joy, success, celebration, warmth, vitality.", reversed: "Temporary depression, unrealistic optimism, blocked success." },
+            { name: "Judgement", symbol: "🎺", upright: "Reflection, reckoning, awakening, inner calling.", reversed: "Self-doubt, ignoring a calling, malicious blame." },
+            { name: "The World", symbol: "🌍", upright: "Completion, integration, travel, ultimate achievement.", reversed: "Incompletion, short-cuts, delays in closing a chapter." }
+        ];
+
+        function drawReading() {
+            // Unflip cards first for smooth resetting animation effect
+            for (let i = 0; i < 3; i++) {
+                document.getElementById(`card-${i}`).classList.remove('flipped');
+            }
+
+            // Small delay to allow cards to unflip before loading new ones
+            setTimeout(() => {
+                // Shuffle deck copy to ensure unique cards in the reading
+                let shuffled = [...deck].sort(() => 0.5 - Math.random());
+
+                for (let i = 0; i < 3; i++) {
+                    let cardData = shuffled[i];
+                    let isReversed = Math.random() < 0.5; // 50% chance for reversal
+                    
+                    let frontElement = document.getElementById(`front-${i}`);
+                    let cardWrapper = document.getElementById(`card-${i}`);
+
+                    // Clean previous orientations
+                    cardWrapper.classList.remove('reversed');
+                    if (isReversed) {
+                        cardWrapper.classList.add('reversed');
+                    }
+
+                    // Build the card internal structure HTML dynamically
+                    frontElement.innerHTML = `
+                        <div class="card-front-content">
+                            <div class="card-status ${isReversed ? 'reversed' : 'upright'}">
+                                ${isReversed ? 'Reversed ▽' : 'Upright △'}
+                            </div>
+                            <div class="card-symbol">${cardData.symbol}</div>
+                            <div class="card-title">${cardData.name}</div>
+                            <p class="card-interpretation">
+                                ${isReversed ? cardData.reversed : cardData.upright}
+                            </p>
+                        </div>
+                    `;
+
+                    // Trigger the CSS flipping animation sequentially
+                    setTimeout(() => {
+                        cardWrapper.classList.add('flipped');
+                    }, i * 200); 
+                }
+            }, 400);
+        }
+    </script>
+</body>
+</html>
